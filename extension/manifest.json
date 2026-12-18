@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "X→通報フォーム入力補助（非公式）",
+  "version": "1.6.0",
+  "description": "Xの投稿に通報メニューを追加し、カバー株式会社の通報フォームへ投稿URLと事前設定内容を自動入力します（送信は手動・非公式ツール）。",
+  "permissions": [
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "content-x.js"
+      ],
+      "css": [
+        "content-x.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://cover-corp.com/report*"
+      ],
+      "js": [
+        "content-cover.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "通報の事前設定を開く（非公式）"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "x-cover-report-helper",
+  "version": "1.6.0",
+  "private": true,
+  "description": "Chrome拡張の開発用（テストのみ。拡張本体は extension/ にあり、ビルド不要）",
+  "scripts": {
+    "test": "node tests/fill.test.js && node tests/menu.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

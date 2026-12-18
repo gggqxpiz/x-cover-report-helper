@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>X→通報フォーム入力補助（非公式） 設定</title>
+  <style>
+    body { font: 14px/1.6 sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 20px; }
+    label { display: block; margin-top: 14px; font-weight: bold; }
+    input[type=text], input[type=email], input[type=tel], select, textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+    .row { display: flex; gap: 8px; }
+    textarea { height: 160px; }
+    small { color: #666; font-weight: normal; }
+    button { margin-top: 18px; padding: 8px 20px; font: inherit; cursor: pointer; }
+    #status { margin-left: 12px; color: #0f766e; }
+    .note { margin-top: 24px; padding: 10px 12px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>通報フォームの事前設定</h1>
+  <p><small>これは非公式のツールです。カバー株式会社とは関係ありません。</small></p>
+  <p>ここで設定した内容が、通報ボタンを押したときにフォームへ自動入力されます。設定はこのブラウザ内にのみ保存されます。</p>
+
+  <label>通報者のご氏名</label>
+  <div class="row">
+    <input type="text" id="lastName" placeholder="姓">
+    <input type="text" id="firstName" placeholder="名">
+  </div>
+
+  <label>メールアドレス</label>
+  <input type="email" id="email" placeholder="sample@example.com">
+
+  <label>電話番号 <small>（任意）</small></label>
+  <input type="tel" id="tel" placeholder="00-0000-0000">
+
+  <label>通報の種類（デフォルト）</label>
+  <select id="type">
+    <option>著作権・知的財産権侵害</option>
+    <option>誹謗中傷(脅迫含む)</option>
+    <option>不適切なコンテンツ</option>
+    <option>荒らし・ストーカー行為</option>
+    <option>その他</option>
+  </select>
+
+  <label>被害対象（デフォルト）</label>
+  <select id="target">
+    <option>所属タレント</option>
+    <option>カバー株式会社</option>
+    <option>その他</option>
+  </select>
+
+  <label>通報内容のテンプレート<br>
+    <small>{url} = 投稿URL、{user} = 投稿者のID（@なし）、{text} = 投稿本文（先頭100文字）。プラットフォームは「X(旧Twitter)」、添付URLには投稿URLが入ります。</small>
+  </label>
+  <textarea id="template"></textarea>
+
+  <label>まとめ通報用のテンプレート<br>
+    <small>「＋まとめ」で集めたポストをまとめて通報するときに使います。{urls} = 集めた投稿URLを1行ずつ、{user} = 投稿者ID。</small>
+  </label>
+  <textarea id="bundleTemplate"></textarea>
+
+  <button id="save">保存</button><span id="status"></span>
+  <button id="reset" type="button">テンプレートを初期化</button>
+
+  <div class="note">
+    「プライバシーポリシーに同意する」のチェックと「確認する」「送信」は自動では行いません。内容を見て、ご自身で操作してください。
+    フォームの注意書きにあるとおり、虚偽の内容による通報は法的責任を問われる可能性があります。1投稿＝1通報で、事実に基づいた具体的な理由を追記してください。
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>
