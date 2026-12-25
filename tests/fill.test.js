@@ -41,6 +41,18 @@ async function run(pending, settings) {
   assert.deepStrictEqual(r.selects, ["誹謗中傷(脅迫含む)", "X(旧Twitter)", "所属タレント"]);
   assert.deepStrictEqual(r.inputs, ["姓", "名", "a@example.com", "", "https://x.com/foo/status/1"]);
   assert(r.body.includes("投稿URL: https://x.com/foo/status/1"));
+  assert(!r.body.includes("UID")); // UIDが無ければ行ごと省く
+
+  // UIDあり: 既定テンプレートの投稿者の次の行に入る
+  r = await run({ url: "https://x.com/foo/status/1", user: "foo", uid: "123", text: "", ts: Date.now() }, settings);
+  assert(r.body.includes("投稿者: @foo\nUID: 123\n"));
+
+  // {uid} の無い古いテンプレートでも、投稿者の行の次に入る
+  r = await run(
+    { url: "https://x.com/foo/status/1", user: "foo", uid: "123", text: "", ts: Date.now() },
+    { ...settings, template: "通報します\n投稿者: @{user}\n{url}\n" }
+  );
+  assert.strictEqual(r.body, "通報します\n投稿者: @foo\nUID: 123\nhttps://x.com/foo/status/1\n");
 
   // まとめ通報: URLが通報内容に1行ずつ入り、添付URLは空
   r = await run(

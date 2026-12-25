@@ -6,8 +6,10 @@ const path = require("path");
 const assert = require("assert");
 
 const SRC = fs.readFileSync(path.join(__dirname, "../extension/content-x.js"), "utf8");
+const MAIN_SRC = fs.readFileSync(path.join(__dirname, "../extension/content-x-main.js"), "utf8");
 const art = (id, u) =>
-  `<article data-testid="tweet"><a href="/${u}/status/${id}"><time>t</time></a><div data-testid="tweetText">t${id}</div>` +
+  `<article data-testid="tweet"><div data-testid="User-Name"><a href="/${u}">名前${id}<img alt="🌸"></a></div>` +
+  `<a href="/${u}/status/${id}"><time datetime="2026-12-0${id}T01:02:03.000Z">t</time></a><div data-testid="tweetText">t${id}</div>` +
   `<div role="group"><div><div data-testid="reply"></div></div><div id="right${id}"><div data-testid="grok"></div></div></div></article>`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -33,10 +35,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       onChanged: { addListener: (f) => listeners.push(f) },
     },
   };
-  w.eval(SRC);
-  await sleep(400);
   const d = w.document;
   const arts = d.querySelectorAll("article");
+  // Xの画面データ(React)を模す: ポストBの article の親コンポーネントに投稿オブジェクトがある
+  arts[1].__reactFiber$test = {
+    memoizedProps: { className: "x" },
+    return: { memoizedProps: { tweet: { id_str: "2", user: { id_str: "9876543210" } } } },
+  };
+  w.eval(MAIN_SRC);
+  w.eval(SRC);
+  await sleep(400);
 
   // ボタンは各投稿のアクションバーの右端に付く
   const kids = [...arts[0].querySelector("[role=group]").children];
@@ -67,15 +75,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   d.body.click();
   await sleep(20);
 
-  // Bだけ通報 → まとめは残る
+  // Bだけ通報 → まとめは残る。表示名・UID・投稿日時も送る
   await choose(1, 1);
   assert.strictEqual(sent.at(-1).type, "report");
+  assert.strictEqual(sent.at(-1).name, "名前2🌸");
+  assert.strictEqual(sent.at(-1).uid, "9876543210");
+  assert.strictEqual(sent.at(-1).postedAt, "2026-12-02T01:02:03.000Z");
   assert.strictEqual(store.bundle.length, 1);
+  assert(!arts[1].hasAttribute("data-cover-report-uid")); // 問い合わせ用の属性は残さない
 
   // まとめて通報 → items付きで送信され、まとめは空に戻る
   await choose(0, 2);
   assert.strictEqual(sent.at(-1).type, "reportBundle");
   assert.strictEqual(sent.at(-1).items.length, 1);
+  assert.strictEqual(sent.at(-1).items[0].uid, ""); // UIDが見つからないポストは空
   assert.strictEqual(store.bundle.length, 0);
 
   console.log("menu.test.js: OK");

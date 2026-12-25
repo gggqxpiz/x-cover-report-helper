@@ -14,6 +14,11 @@
     button { margin-top: 18px; padding: 8px 20px; font: inherit; cursor: pointer; }
     #status { margin-left: 12px; color: #0f766e; }
     .note { margin-top: 24px; padding: 10px 12px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; }
+    h2 { font-size: 17px; margin-top: 32px; }
+    .table-wrap { overflow-x: auto; }
+    #history { border-collapse: collapse; font-size: 12px; width: 100%; }
+    #history th, #history td { border: 1px solid #ddd; padding: 4px 6px; text-align: left; white-space: nowrap; }
+    #history th { background: #f5f5f5; }
   </style>
 </head>
 <body>
@@ -50,7 +55,7 @@
   </select>
 
   <label>通報内容のテンプレート<br>
-    <small>{url} = 投稿URL、{user} = 投稿者のID（@なし）、{text} = 投稿本文（先頭100文字）。プラットフォームは「X(旧Twitter)」、添付URLには投稿URLが入ります。</small>
+    <small>{url} = 投稿URL、{user} = 投稿者のID（@なし）、{uid} = 投稿者のUID（数字のユーザーID）、{text} = 投稿本文（先頭100文字）。{uid} が無いテンプレートでも、投稿者の行の次にUIDが入ります（取得できなかったときは行ごと省きます）。プラットフォームは「X(旧Twitter)」、添付URLには投稿URLが入ります。</small>
   </label>
   <textarea id="template"></textarea>
 
@@ -59,13 +64,36 @@
   </label>
   <textarea id="bundleTemplate"></textarea>
 
+  <label>通報の記録の保存期間<br>
+    <small>通報フォームを開いたポストの記録（URL・表示名・ID・UID・日時）を、このブラウザ内にだけ保存します。期間を過ぎた記録は自動で消えます。</small>
+  </label>
+  <select id="historyDays">
+    <option value="0">記録しない</option>
+    <option value="7">7日</option>
+    <option value="30">30日</option>
+    <option value="90">90日</option>
+    <option value="365">365日</option>
+  </select>
+
   <button id="save">保存</button><span id="status"></span>
   <button id="reset" type="button">テンプレートを初期化</button>
+
+  <h2>通報の記録</h2>
+  <p><small>通報フォームを開いたときだけ記録します。外部へは送信しません。</small></p>
+  <div id="historyEmpty">記録はありません。</div>
+  <div class="table-wrap">
+    <table id="history">
+      <thead><tr><th>記録日時</th><th>投稿日時</th><th>表示名</th><th>ID</th><th>UID</th><th>URL</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <button id="clearHistory" type="button">記録をすべて削除</button>
 
   <div class="note">
     「プライバシーポリシーに同意する」のチェックと「確認する」「送信」は自動では行いません。内容を見て、ご自身で操作してください。
     フォームの注意書きにあるとおり、虚偽の内容による通報は法的責任を問われる可能性があります。1投稿＝1通報で、事実に基づいた具体的な理由を追記してください。
   </div>
+  <script src="history.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

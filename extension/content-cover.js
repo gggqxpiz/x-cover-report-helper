@@ -4,12 +4,14 @@
   const DEFAULT_TEMPLATE =
     "X上の投稿について通報します。\n" +
     "投稿者: @{user}\n" +
+    "UID: {uid}\n" +
     "投稿URL: {url}\n\n" +
     "【問題と考える点】\n";
 
   const DEFAULT_BUNDLE_TEMPLATE =
     "X上の以下の複数の投稿について、まとめて通報します。\n" +
     "投稿者: @{user}\n" +
+    "UID: {uid}\n" +
     "{urls}\n\n" +
     "【問題と考える点】\n";
 
@@ -104,8 +106,15 @@
   }
 
   const isBundle = Array.isArray(pending.urls) && pending.urls.length > 1;
-  const tpl = isBundle ? s.bundleTemplate || DEFAULT_BUNDLE_TEMPLATE : s.template || DEFAULT_TEMPLATE;
+  let tpl = isBundle ? s.bundleTemplate || DEFAULT_BUNDLE_TEMPLATE : s.template || DEFAULT_TEMPLATE;
+  let lines = tpl.split("\n");
+  // {uid} の無い古いテンプレートでも、投稿者の行の次（無ければ先頭）にUIDを入れる
+  if (!tpl.includes("{uid}")) lines.splice(lines.findIndex((l) => l.includes("{user}")) + 1, 0, "UID: {uid}");
+  // UIDを取得できなかったときは、その行ごと除く
+  if (!pending.uid) lines = lines.filter((l) => !l.includes("{uid}"));
+  tpl = lines.join("\n");
   const body = tpl
+    .replaceAll("{uid}", pending.uid || "")
     .replaceAll("{urls}", (isBundle ? pending.urls : [pending.url]).join("\n"))
     .replaceAll("{url}", pending.url)
     .replaceAll("{user}", pending.user)

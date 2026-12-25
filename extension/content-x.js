@@ -15,9 +15,46 @@
         continue;
       }
       const m = STATUS_RE.exec(path);
-      if (m) return { user: m[1], id: m[2], url: `https://x.com/${m[1]}/status/${m[2]}` };
+      if (m)
+        return {
+          user: m[1],
+          id: m[2],
+          url: `https://x.com/${m[1]}/status/${m[2]}`,
+          postedAt: t.getAttribute("datetime") || "",
+        };
     }
     return null;
+  }
+
+  // 表示名（絵文字は img の alt に入っているので、それも拾う）
+  function getName(article) {
+    const box = article.querySelector('[data-testid="User-Name"]');
+    if (!box) return "";
+    const el = box.querySelector("a") || box;
+    let s = "";
+    const walk = (n) => {
+      if (n.nodeType === 3) s += n.nodeValue;
+      else if (n.nodeName === "IMG") s += n.getAttribute("alt") || "";
+      else n.childNodes.forEach(walk);
+    };
+    walk(el);
+    return s.trim().slice(0, 50);
+  }
+
+  // UID は DOM に無いため、ページ側の content-x-main.js に問い合わせる（同期的に属性で返る）
+  function getUid(article, statusId) {
+    try {
+      article.setAttribute("data-cover-report-req", statusId);
+      article.removeAttribute("data-cover-report-uid");
+      document.dispatchEvent(new Event("cover-report-uid"));
+      const uid = article.getAttribute("data-cover-report-uid") || "";
+      return /^\d{1,25}$/.test(uid) ? uid : "";
+    } catch (_) {
+      return "";
+    } finally {
+      article.removeAttribute("data-cover-report-req");
+      article.removeAttribute("data-cover-report-uid");
+    }
   }
 
   function getCurrent(article) {
@@ -25,7 +62,14 @@
     if (!info) return null;
     const textEl = article.querySelector('[data-testid="tweetText"]');
     const text = textEl ? textEl.innerText || textEl.textContent || "" : "";
-    return { url: info.url, user: info.user, text: text.slice(0, 300) };
+    return {
+      url: info.url,
+      user: info.user,
+      text: text.slice(0, 300),
+      name: getName(article),
+      uid: getUid(article, info.id),
+      postedAt: info.postedAt,
+    };
   }
 
   async function getBundle() {
@@ -146,9 +190,7 @@
     };
 
     addItem(inBundle ? "✓ まとめから外す" : "＋ まとめに追加", () => toggleBundle(cur));
-    addItem("このポストだけを通報", () =>
-      send({ type: "report", url: cur.url, user: cur.user, text: cur.text })
-    );
+    addItem("このポストだけを通報", () => send({ type: "report", ...cur }));
     if (bundle.length) {
       addItem(`まとめて通報（${bundle.length}件）`, () => reportBundle(bundle));
     }
