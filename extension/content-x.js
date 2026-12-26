@@ -194,6 +194,7 @@
     if (bundle.length) {
       addItem(`まとめて通報（${bundle.length}件）`, () => reportBundle(bundle));
     }
+    addItem("ウェブ魚拓を取る", () => send({ type: "archive", url: cur.url }));
 
     document.body.appendChild(menu);
     const r = anchorBtn.getBoundingClientRect();

@@ -61,9 +61,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await sleep(80);
   };
 
-  // まとめが空: 「追加」「このポストだけ」の2項目
+  // まとめが空: 「追加」「このポストだけ」「ウェブ魚拓」の3項目
   await open(0);
-  assert.deepStrictEqual(items(), ["＋ まとめに追加", "このポストだけを通報"]);
+  assert.deepStrictEqual(items(), ["＋ まとめに追加", "このポストだけを通報", "ウェブ魚拓を取る"]);
   d.body.click();
   await sleep(20);
 
@@ -71,7 +71,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await choose(0, 0);
   assert.strictEqual(store.bundle.length, 1);
   await open(1);
-  assert.deepStrictEqual(items(), ["＋ まとめに追加", "このポストだけを通報", "まとめて通報（1件）"]);
+  assert.deepStrictEqual(items(), ["＋ まとめに追加", "このポストだけを通報", "まとめて通報（1件）", "ウェブ魚拓を取る"]);
   d.body.click();
   await sleep(20);
 
@@ -90,6 +90,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.strictEqual(sent.at(-1).items.length, 1);
   assert.strictEqual(sent.at(-1).items[0].uid, ""); // UIDが見つからないポストは空
   assert.strictEqual(store.bundle.length, 0);
+
+  // ウェブ魚拓: 投稿URLだけを送る
+  await choose(0, 2);
+  assert.deepStrictEqual({ ...sent.at(-1) }, { type: "archive", url: "https://x.com/foo/status/1" });
 
   console.log("menu.test.js: OK");
   process.exit(0);

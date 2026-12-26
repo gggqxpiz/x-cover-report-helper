@@ -9,7 +9,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "../extension", f), "ut
 const DAY = 24 * 60 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function load(store) {
+function load(store, tabs = []) {
   const listeners = {};
   const ev = (name) => ({ addListener: (f) => (listeners[name] = f) });
   const ctx = {
@@ -20,7 +20,7 @@ function load(store) {
           set: async (o) => Object.assign(store, o),
         },
       },
-      tabs: { create: async () => {} },
+      tabs: { create: async (o) => tabs.push(o.url) },
       runtime: { onMessage: ev("message"), onStartup: ev("startup"), onInstalled: ev("installed") },
       action: { onClicked: ev("action") },
     },
@@ -86,6 +86,16 @@ function load(store) {
   listeners.message({ type: "report", url: "https://x.com/foo/status/6", user: "foo" }, { url: "https://example.com/" });
   await sleep(20);
   assert.strictEqual(store.history.length, 0);
+
+  // ウェブ魚拓: 投稿URLだけを渡して開き、記録や pending は作らない。不正なURLは無視
+  const store2 = {};
+  const tabs = [];
+  const bg = load(store2, tabs);
+  bg.listeners.message({ type: "archive", url: "https://x.com/foo/status/1" }, sender);
+  bg.listeners.message({ type: "archive", url: "https://example.com/" }, sender);
+  await sleep(20);
+  assert.deepStrictEqual(tabs, ["https://megalodon.jp/?url=https%3A%2F%2Fx.com%2Ffoo%2Fstatus%2F1"]);
+  assert.deepStrictEqual(store2, {});
 
   console.log("history.test.js: OK");
 })().catch((e) => {

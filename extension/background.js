@@ -2,6 +2,7 @@
 importScripts("history.js");
 
 const REPORT_URL = "https://cover-corp.com/report";
+const ARCHIVE_URL = "https://megalodon.jp/?url=";
 const URL_RE = /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+$/;
 const UID_RE = /^\d{1,25}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
@@ -53,6 +54,13 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
       uid: item.uid,
       text: String(msg.text || "").slice(0, 300),
     });
+    return;
+  }
+
+  // ウェブ魚拓のページを開く（渡すのは投稿URLだけ。取得ボタンは本人が押す）
+  if (msg.type === "archive") {
+    if (!URL_RE.test(msg.url || "")) return;
+    chrome.tabs.create({ url: ARCHIVE_URL + encodeURIComponent(msg.url), active: true });
     return;
   }
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X→通報フォーム入力補助（非公式）",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Xの投稿に通報メニューを追加し、カバー株式会社の通報フォームへ投稿URLと事前設定内容を自動入力します（送信は手動・非公式ツール）。",
   "permissions": [
     "storage"
